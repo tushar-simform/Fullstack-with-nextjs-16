@@ -1,31 +1,45 @@
-const Employees = () => {
+import { Suspense } from "react";
+import AddEmployeeButton from "./AddEmployeeButton";
+import EmployeeTable from "./EmployeeTable";
+
+// This is a Server Component (default in Next.js 16)
+// It fetches data on the server and benefits from caching
+interface EmployeesPageProps {
+  searchParams: Promise<{ page?: string }>;
+}
+
+export default async function EmployeesPage({
+  searchParams,
+}: EmployeesPageProps) {
+  // In Next.js 16, searchParams is a Promise and must be awaited
+  const params = await searchParams;
+
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">Employees</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">Employees</h1>
+        {/* Client Component - handles interactivity */}
+        <AddEmployeeButton />
+      </div>
 
-      {/* Search and Create Section */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        {/* Search Input */}
-        <div className="flex-1 max-w-md">
-          <input
-            type="text"
-            placeholder="Search employees..."
-            // value={searchQuery}
-            // onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+      {/* Server Component with Suspense for loading state */}
+      <Suspense fallback={<TableSkeleton />}>
+        <EmployeeTable searchParams={params} />
+      </Suspense>
+    </div>
+  );
+}
 
-        {/* Create Button */}
-        <button
-          //   onClick={() => setIsCreateModalOpen(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
-        >
-          + Create Employee
-        </button>
+// Loading skeleton for better UX
+function TableSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="h-12 bg-gray-200 rounded mb-4"></div>
+      <div className="space-y-3">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="h-16 bg-gray-100 rounded"></div>
+        ))}
       </div>
     </div>
   );
-};
-
-export default Employees;
+}

@@ -10,7 +10,7 @@ export default async function EmployeeTable({
   searchParams,
 }: EmployeeTableProps) {
   const page = Number(searchParams.page) || 1;
-  const limit = 5;
+  const limit = 10;
   const skip = (page - 1) * limit;
 
   // Fetch directly from database in server component
